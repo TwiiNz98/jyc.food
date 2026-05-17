@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANSIA NOCTURNA | Menú Interactivo Premium</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- Three.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <style>
+    body {
+      font-family: 'Space_Grotesk', 'Space Grotesk', sans-serif;
+      overflow: hidden;
+      user-select: none;
+      background: #040508;
+    }
+    
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Fondo dinámico cinemático de penthouse nocturno */
+    .skyline-bg {
+      background: 
+        radial-gradient(circle at 80% 20%, rgba(251, 191, 36, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 20% 80%, rgba(239, 68, 68, 0.08) 0%, transparent 60%),
+        linear-gradient(135deg, #07090e 0%, #020305 100%);
+      background-size: cover;
+    }
+
+    /* Paneles estilo Apple/iOS - Frosted Glass */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.08),
+        0 2px 8px rgba(0, 0, 0, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      border-radius: 1.5rem;
+      position: relative;
+    }
+
+    /* Botones Dorados de Aspecto 3D de alta fidelidad */
+    .btn-3d-yellow {
+      background: linear-gradient(135deg, #fbbf24 0%, #b45309 100%);
+      border: 2px solid #fde047;
+      box-shadow: 
+        0 6px 0 #78350f,
+        0 15px 30px rgba(245, 158, 11, 0.3),
+        inset 0 3px 0 rgba(255, 255, 255, 0.4);
+      transform: translateY(0px);
+      transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      animation: pulse-button 2s ease-in-out infinite;
+      position: relative;
+      color: #1e293b;
+    }
+
+    /* Animación de bloqueo parpadeante - más sutil */
+    @keyframes pulse-button {
+      0%, 100% {
+        box-shadow: 
+          0 6px 0 #78350f,
+          0 15px 30px rgba(245, 158, 11, 0.25),
+          inset 0 3px 0 rgba(255, 255, 255, 0.4);
+        transform: translateY(0);
+      }
+      50% {
+        box-shadow: 
+          0 6px 0 #78350f,
+          0 15px 30px rgba(245, 158, 11, 0.35),
+          0 0 15px rgba(251, 191, 36, 0.15),
+          inset 0 3px 0 rgba(255, 255, 255, 0.5);
+        transform: translateY(-1px);
+      }
+    }
+
+    /* Efecto hover con cambio de color chameleon */
+    .btn-3d-yellow:hover {
+      transform: translateY(-2px);
+      box-shadow: 
+        0 8px 0 #78350f,
+        0 20px 40px rgba(245, 158, 11, 0.4),
+        0 0 20px rgba(251, 191, 36, 0.2),
+        inset 0 3px 0 rgba(255, 255, 255, 0.6);
+      filter: brightness(1.05);
+      animation: none;
+    }
+
+    /* Texto cambia a blancoamarillo en hover (efecto camaleón) */
+    .btn-3d-yellow {
+      transition: color 0.3s ease, text-shadow 0.3s ease;
+    }
+
+    .btn-3d-yellow:hover {
+      color: #fef9c3;
+      text-shadow: 
+        0 0 15px rgba(254, 249, 195, 0.9),
+        0 0 25px rgba(254, 249, 195, 0.5),
+        0 0 35px rgba(251, 191, 36, 0.4);
+    }
+
+    .btn-3d-yellow:active {
+      transform: translateY(4px);
+      box-shadow: 
+        0 2px 0 #78350f,
+        0 6px 12px rgba(245, 158, 11, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      animation: none;
+    }
+
+    /* Botones Secundarios Translúcidos */
+    .btn-secondary-glass {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary-glass:hover {
+      background: rgba(251, 191, 36, 0.06);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: #fde047;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.1);
+    }
+
+    /* Luces de neón flotantes */
+    .glowing-orb {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.06) 0%, transparent 70%);
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Animación del mensaje holográfico reluciente y parpadeante */
+    @keyframes cyber-flash {
+      0%, 100% {
+        text-shadow: 0 0 12px rgba(251, 191, 36, 0.7), 0 0 25px rgba(251, 191, 36, 0.4);
+        box-shadow: 0 0 20px rgba(251, 191, 36, 0.15), inset 0 0 20px rgba(251, 191, 36, 0.1);
+        border-color: rgba(251, 191, 36, 0.6);
+        background: rgba(12, 18, 30, 0.85);
+      }
+      50% {
+        text-shadow: 0 0 22px rgba(251, 191, 36, 1), 0 0 35px rgba(251, 191, 36, 0.7);
+        box-shadow: 0 0 35px rgba(251, 191, 36, 0.35), inset 0 0 35px rgba(251, 191, 36, 0.25);
+        border-color: rgba(251, 191, 36, 1);
+        background: rgba(20, 28, 44, 0.95);
+      }
+    }
+
+    .animate-cyber-glow {
+      animation: cyber-flash 1.8s infinite ease-in-out;
+    }
+
+    /* Lista interactiva de productos */
+    .list-item-cyber {
+      border-left: 3px solid transparent;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .list-item-cyber:hover {
+      border-left: 3px solid #fbbf24;
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.05) 0%, rgba(251, 191, 36, 0.02) 100%);
+      padding-left: 24px;
+    }
+
+    /* Scrollbar personalizada suave - Vertical */
+    .overflow-y-auto::-webkit-scrollbar {
+      width: 6px;
+    }
+    .overflow-y-auto::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 3px;
+    }
+    .overflow-y-auto::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.4);
+      border-radius: 3px;
+    }
+    .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+      background: rgba(251, 191, 36, 0.7);
+    }
+
+    /* Scrollbar horizontal para carrusel */
+    .overflow-x-auto::-webkit-scrollbar {
+      height: 6px;
+    }
+    .overflow-x-auto::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 3px;
+    }
+    .overflow-x-auto::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.4);
+      border-radius: 3px;
+    }
+    .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+      background: rgba(251, 191, 36, 0.7);
+    }
+
+    /* Efecto hover en cards del carrusel */
+    .glass-panel:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Cursor parpadeante */
+    .typing-cursor {
+      display: inline-block;
+      color: rgba(251, 191, 36, 0.3);
+      font-weight: bold;
+      margin-left: 2px;
+    }
+
+    /* Animación de caída de ingredientes */
+    @keyframes fall-in {
+      0% {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.8);
+      }
+      60% {
+        transform: translateY(5px) scale(1.05);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .ingredient-item {
+      opacity: 0;
+      animation: fall-in 0.5s ease-out forwards;
+    }
+
+    /* Partículas estelares mínimas - 70% dentro del panel */
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: twinkle 3s ease-in-out infinite;
+      opacity: 0.7;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.5); }
+      50% { opacity: 0.8; transform: scale(1); }
+    }
+
+    @keyframes float-star {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(-100px) translateX(20px); opacity: 0; }
+    }
+
+    /* Mini destellos - 70% dentro del panel */
+    .sparkle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: sparkle-anim 2s ease-in-out infinite;
+    }
+
+    /* Partículas del fondo principal */
+    .bg-star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: twinkle 4s ease-in-out infinite;
+    }
+
+    .bg-sparkle {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: sparkle-anim 3s ease-in-out infinite;
+    }
+
+    @keyframes sparkle-anim {
+      0%, 100% { opacity: 0; transform: scale(0); }
+      25% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.5); }
+      75% { opacity: 0.8; transform: scale(1.2); }
+    }
+  </style>
+</head>
+<body class="skyline-bg text-slate-100 min-h-screen relative flex items-center justify-center">
+  
+  <!-- Fondo de partículas nocturnas -->
+  <div id="bg-star-container" class="fixed inset-0 pointer-events-none z-0"></div>
+
+  <!-- Orbes decorativos de iluminación táctica -->
+  <div class="glowing-orb top-0 left-10"></div>
+  <div class="glowing-orb bottom-0 right-10"></div>
+
+  <!-- Canvas 3D (Three.js) de Fondo para la hamburguesa central -->
+  <canvas id="three-canvas" class="absolute inset-0 w-full h-full z-0 pointer-events-auto"></canvas>
+
+  <!-- Rejilla holográfica de fondo -->
+  <div class="absolute inset-0 z-10 pointer-events-none opacity-[0.02] bg-[linear-gradient(rgba(255,255,255,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.1)_1px,transparent_1px)] bg-[size:6rem_6rem]"></div>
+
+  <div class="relative z-20 w-full h-screen flex flex-col items-center justify-between p-6 pointer-events-none">
+    
+    <!-- Encabezado del Sistema -->
+    <header class="w-full max-w-7xl flex justify-between items-center py-4 px-6 pointer-events-auto">
+      <div class="flex items-center space-x-3">
+        <button class="flex items-center gap-2 px-4 py-2 rounded-full bg-green-400/10 border border-green-300/20 backdrop-blur-sm">
+          <span class="w-2 h-2 rounded-full bg-green-300/30 animate-pulse shadow-[0_0_8px_rgba(134,239,172,0.4)]"></span>
+          <span class="font-mono text-xs text-green-300/50 font-semibold tracking-wide">Horario: 20pm - 00am</span>
+        </button>
+      </div>
+      <a href="https://instagram.com/jc.food" target="_blank" class="font-mono text-xs text-white/30 hover:text-white/60 tracking-wider transition-colors">
+        @J&C.food
+      </a>
+    </header>
+
+    <!-- Notificaciones Tácticas Personalizadas (Reemplazo de alert) -->
+    <div id="toast-container" class="fixed top-24 right-6 z-50 flex flex-col space-y-3 pointer-events-auto"></div>
+
+    <!-- PANTALLAS DEL FLUJO DE PEDIDO -->
+    <main class="w-full max-w-6xl flex-1 flex items-center justify-center pointer-events-auto">
+      
+      <!-- STAGE 1: MENÚ PRINCIPAL -->
+      <section id="stage-menu" class="w-full max-w-2xl px-6 flex flex-col items-center transition-all duration-700 ease-out">
+        <div class="glass-panel w-full p-10 md:p-14 text-center flex flex-col items-center relative overflow-hidden">
+          <!-- Contenedor de partículas estelares -->
+          <div id="star-container" class="absolute inset-0 pointer-events-none z-0"></div>
+          <div class="relative z-10">
+          <h1 class="text-5xl md:text-6xl font-black tracking-[0.15em] text-white uppercase mb-3 leading-tight">
+            ANSIA NOCTURNA
+          </h1>
+          <div class="h-10 mb-12 flex items-center justify-center">
+            <p class="text-white/50 tracking-[0.2em] font-light text-sm md:text-base min-w-[300px] text-center">
+              <span class="typing-text"></span><span class="typing-cursor">|</span>
+            </p>
+          </div>
+
+          <div class="flex flex-col items-center space-y-4 w-full max-w-sm">
+            <button onclick="changeStage('LOADING')" class="btn-3d-yellow w-full py-4 rounded-full font-bold tracking-[0.2em]">
+              INICIAR PEDIDO
+            </button>
+            <button onclick="changeStage('FULLMENU')" class="btn-secondary-glass w-full py-3.5 rounded-full font-semibold tracking-[0.15em] text-xs text-white/80">
+              VER MENÚ COMPLETO
+            </button>
+            <button onclick="toggleUltraDark()" class="btn-secondary-glass w-full py-3.5 rounded-full font-semibold tracking-[0.15em] text-xs text-white/80">
+              MODO OSCURIDAD ABSOLUTA
+            </button>
+            <button onclick="showNotification('SISTEMA', 'Salida de interfaz no disponible en modo web interactivo.')" class="btn-secondary-glass w-full py-3.5 rounded-full font-semibold tracking-[0.15em] text-xs text-white/80">
+              SALIR DEL SISTEMA
+            </button>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 2: PANTALLA DE CARGA -->
+      <section id="stage-loading" class="hidden w-full max-w-md px-6 flex flex-col items-center transition-all duration-500">
+        <!-- Botón volver -->
+        <button onclick="changeStage('MENU')" class="self-start mb-6 flex items-center gap-2 text-white/50 hover:text-white/80 transition-colors">
+          <span>←</span>
+          <span class="font-mono text-xs tracking-wider">ATRÁS</span>
+        </button>
+        
+        <div class="glass-panel w-full p-10 text-center">
+          <div class="flex justify-between items-center text-yellow-400 font-mono text-xs tracking-widest mb-4 font-bold">
+            <span class="animate-pulse">CARGANDO PROTOCOLO NOCTURNO...</span>
+            <span id="load-percentage">0%</span>
+          </div>
+          <div class="w-full h-3.5 bg-white/10 rounded-full p-1 border border-white/10 relative overflow-hidden">
+            <div id="load-bar" class="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full w-0 shadow-[0_0_15px_rgba(234,179,8,0.4)] transition-all duration-150 ease-out"></div>
+          </div>
+          <div class="mt-6 font-mono text-[9px] text-white/40 tracking-wider text-left space-y-1">
+            <div>> INICIALIZANDO INTERFAZ CINEMÁTICA EN TIEMPO REAL...</div>
+            <div>> MODELANDO INGREDIENTES BAJO ESTÁNDAR PREMIUM...</div>
+            <div>> AJUSTANDO TEMPERATURA DE PREPARACIÓN OPTIMIZADA...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 3: SELECCIÓN DE PRODUCTOS EN LISTADO -->
+      <section id="stage-products" class="hidden w-full max-w-4xl px-4 flex flex-col md:flex-row gap-8 items-center transition-all duration-700">
+        
+        <!-- Botón volver -->
+        <button onclick="changeStage('MENU')" class="self-start mb-4 flex items-center gap-2 text-white/50 hover:text-white/80 transition-colors">
+          <span>←</span>
+          <span class="font-mono text-xs tracking-wider">ATRÁS</span>
+        </button>
+        
+        <!-- Bloque de Texto Izquierdo e Instrucciones -->
+        <div class="w-full md:w-1/2 flex flex-col justify-center">
+          <span class="font-mono text-xs text-yellow-400 tracking-[0.35em] font-bold mb-3 uppercase block">
+            [ PANEL DE SUMINISTRO ]
+          </span>
+          <h2 class="text-3xl md:text-4xl font-black text-white tracking-wider mb-6 uppercase">
+            COMBOS DISPONIBLES
+          </h2>
+          <p class="text-white/60 text-sm mb-8 leading-relaxed">
+            Selecciona el combo que requieras. Todas nuestras operaciones incluyen papas rústicas de la casa y bebida helada.
+          </p>
+
+          <!-- Listado Interactivo de Productos con Scroll -->
+          <div class="space-y-4 overflow-y-auto max-h-[320px] scroll-smooth pr-2 -mr-2" style="scrollbar-width: thin; scrollbar-color: rgba(251,191,36,0.3) transparent;">
+            
+            <div onclick="selectProduct('NIGHT PREMIUM')" onmouseenter="highlight3D(1)" class="list-item-cyber cursor-pointer glass-panel p-5 flex items-center justify-between hover:border-yellow-400/40">
+              <div>
+                <span class="font-mono text-xs text-yellow-400 block mb-1">COMBO 01 // TOP</span>
+                <h3 class="text-xl font-bold tracking-wider text-white">NIGHT PREMIUM</h3>
+                <p class="text-white/60 text-xs">Doble carne premium + queso + tocino.</p>
+              </div>
+              <span class="text-yellow-400 font-bold ml-4">&gt;&gt;</span>
+            </div>
+
+            <div onclick="selectProduct('CLASSIC NIGHT')" onmouseenter="highlight3D(2)" class="list-item-cyber cursor-pointer glass-panel p-5 flex items-center justify-between hover:border-blue-400/40">
+              <div>
+                <span class="font-mono text-xs text-blue-400 block mb-1">COMBO 02 // CLÁSICO</span>
+                <h3 class="text-xl font-bold tracking-wider text-white">CLASSIC NIGHT</h3>
+                <p class="text-white/60 text-xs">Carne + queso + vegetales.</p>
+              </div>
+              <span class="text-blue-400 font-bold ml-4">&gt;&gt;</span>
+            </div>
+
+            <div onclick="selectProduct('CRISP CHICKEN')" onmouseenter="highlight3D(3)" class="list-item-cyber cursor-pointer glass-panel p-5 flex items-center justify-between hover:border-red-400/40">
+              <div>
+                <span class="font-mono text-xs text-red-400 block mb-1">COMBO 03 // CRUNCH</span>
+                <h3 class="text-xl font-bold tracking-wider text-white">CRISP CHICKEN</h3>
+                <p class="text-white/60 text-xs">Pollo crispy + mozzarella + coleslaw.</p>
+              </div>
+              <span class="text-red-400 font-bold ml-4">&gt;&gt;</span>
+            </div>
+
+            <div onclick="selectProduct('VEGGIE DARK')" onmouseenter="highlight3D(4)" class="list-item-cyber cursor-pointer glass-panel p-5 flex items-center justify-between hover:border-purple-400/40">
+              <div>
+                <span class="font-mono text-xs text-purple-400 block mb-1">COMBO 04 // VEGGIE</span>
+                <h3 class="text-xl font-bold tracking-wider text-white">VEGGIE DARK</h3>
+                <p class="text-white/60 text-xs">Proteína vegetal + champiñones + rúcula.</p>
+              </div>
+              <span class="text-purple-400 font-bold ml-4">&gt;&gt;</span>
+            </div>
+
+            <div onclick="selectProduct('DOUBLE BACON')" onmouseenter="highlight3D(5)" class="list-item-cyber cursor-pointer glass-panel p-5 flex items-center justify-between hover:border-orange-400/40">
+              <div>
+                <span class="font-mono text-xs text-orange-400 block mb-1">COMBO 05 // BACON</span>
+                <h3 class="text-xl font-bold tracking-wider text-white">DOUBLE BACON</h3>
+                <p class="text-white/60 text-xs">Doble tocino + cheddar + cebolla caramelizada.</p>
+              </div>
+              <span class="text-orange-400 font-bold ml-4">&gt;&gt;</span>
+            </div>
+
+            <div onclick="selectProduct('SPICY JALAPEÑO')" onmouseenter="highlight3D(6)" class="list-item-cyber cursor-pointer glass-panel p-5 flex items-center justify-between hover:border-green-400/40">
+              <div>
+                <span class="font-mono text-xs text-green-400 block mb-1">COMBO 06 // SPICY</span>
+                <h3 class="text-xl font-bold tracking-wider text-white">SPICY JALAPEÑO</h3>
+                <p class="text-white/60 text-xs">Pollo spicy + jalapeño + queso fundido.</p>
+              </div>
+              <span class="text-green-400 font-bold ml-4">&gt;&gt;</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Área vacía derecha para equilibrar visualmente con el modelo 3D dinámico de la derecha -->
+        <div class="hidden md:block w-1/2 h-[500px]"></div>
+      </section>
+
+      <!-- STAGE 5: MENÚ COMPLETO CON CARRUSEL HORIZONTAL -->
+      <section id="stage-fullmenu" class="hidden w-full max-w-6xl px-4 flex flex-col items-center transition-all duration-700">
+        
+        <!-- Header del Menú -->
+        <div class="w-full flex justify-between items-center mb-8">
+          <button onclick="changeStage('MENU')" class="flex items-center gap-2 text-white/60 hover:text-white transition-colors">
+            <span class="text-xl">←</span>
+            <span class="font-mono text-sm tracking-wider">ATRÁS</span>
+          </button>
+          <h2 class="text-2xl md:text-3xl font-black text-white tracking-wider uppercase">
+            NUESTRO MENÚ
+          </h2>
+          <div class="w-20"></div>
+        </div>
+
+        <!-- Carrusel Horizontal con Tarjetas -->
+        <div class="w-full overflow-x-auto pb-6 scroll-smooth" style="scrollbar-width: thin; scrollbar-color: rgba(251,191,36,0.3) transparent;">
+          <div class="flex gap-6 px-2" style="width: max-content;">
+            
+            <!-- Card 1 - NIGHT PREMIUM -->
+            <div onclick="selectProduct('NIGHT PREMIUM'); changeStage('CONFIRM')" class="glass-panel flex-shrink-0 w-72 md:w-80 p-6 flex flex-col cursor-pointer hover:scale-[1.02] transition-transform duration-300 border border-yellow-400/30">
+              <div class="w-full h-32 bg-gradient-to-br from-yellow-500/20 to-amber-600/20 rounded-xl mb-4 flex items-center justify-center">
+                <span class="text-5xl">🍔</span>
+              </div>
+              <span class="font-mono text-xs text-yellow-400 mb-1">COMBO 01 // TOP</span>
+              <h3 class="text-xl font-bold text-white mb-2">NIGHT PREMIUM</h3>
+              <p class="text-white/50 text-xs mb-4 flex-1">Doble carne + queso + tocino + papás + bebida</p>
+              <div class="flex justify-between items-center">
+                <span class="text-2xl font-bold text-yellow-400">$4.500</span>
+                <span class="text-yellow-400 text-lg">→</span>
+              </div>
+            </div>
+
+            <!-- Card 2 - CLASSIC NIGHT -->
+            <div onclick="selectProduct('CLASSIC NIGHT'); changeStage('CONFIRM')" class="glass-panel flex-shrink-0 w-72 md:w-80 p-6 flex flex-col cursor-pointer hover:scale-[1.02] transition-transform duration-300 border border-blue-400/30">
+              <div class="w-full h-32 bg-gradient-to-br from-blue-500/20 to-blue-600/20 rounded-xl mb-4 flex items-center justify-center">
+                <span class="text-5xl">🥪</span>
+              </div>
+              <span class="font-mono text-xs text-blue-400 mb-1">COMBO 02 // CLÁSICO</span>
+              <h3 class="text-xl font-bold text-white mb-2">CLASSIC NIGHT</h3>
+              <p class="text-white/50 text-xs mb-4 flex-1">Carne + queso + vegetales + papás + bebida</p>
+              <div class="flex justify-between items-center">
+                <span class="text-2xl font-bold text-blue-400">$3.500</span>
+                <span class="text-blue-400 text-lg">→</span>
+              </div>
+            </div>
+
+            <!-- Card 3 - CRISP CHICKEN -->
+            <div onclick="selectProduct('CRISP CHICKEN'); changeStage('CONFIRM')" class="glass-panel flex-shrink-0 w-72 md:w-80 p-6 flex flex-col cursor-pointer hover:scale-[1.02] transition-transform duration-300 border border-red-400/30">
+              <div class="w-full h-32 bg-gradient-to-br from-red-500/20 to-red-600/20 rounded-xl mb-4 flex items-center justify-center">
+                <span class="text-5xl">🍗</span>
+              </div>
+              <span class="font-mono text-xs text-red-400 mb-1">COMBO 03 // CRUNCH</span>
+              <h3 class="text-xl font-bold text-white mb-2">CRISP CHICKEN</h3>
+              <p class="text-white/50 text-xs mb-4 flex-1">Pollo crispy + mozzarella + coleslaw + papás + bebida</p>
+              <div class="flex justify-between items-center">
+                <span class="text-2xl font-bold text-red-400">$4.000</span>
+                <span class="text-red-400 text-lg">→</span>
+              </div>
+            </div>
+
+            <!-- Card 4 - VEGGIE DARK -->
+            <div onclick="selectProduct('VEGGIE DARK'); changeStage('CONFIRM')" class="glass-panel flex-shrink-0 w-72 md:w-80 p-6 flex flex-col cursor-pointer hover:scale-[1.02] transition-transform duration-300 border border-purple-400/30">
+              <div class="w-full h-32 bg-gradient-to-br from-purple-500/20 to-purple-600/20 rounded-xl mb-4 flex items-center justify-center">
+                <span class="text-5xl">🌱</span>
+              </div>
+              <span class="font-mono text-xs text-purple-400 mb-1">COMBO 04 // VEGGIE</span>
+              <h3 class="text-xl font-bold text-white mb-2">VEGGIE DARK</h3>
+              <p class="text-white/50 text-xs mb-4 flex-1">Proteína vegetal + champiñones + rúcula + papás + bebida</p>
+              <div class="flex justify-between items-center">
+                <span class="text-2xl font-bold text-purple-400">$3.800</span>
+                <span class="text-purple-400 text-lg">→</span>
+              </div>
+            </div>
+
+            <!-- Card 5 - DOUBLE BACON -->
+            <div onclick="selectProduct('DOUBLE BACON'); changeStage('CONFIRM')" class="glass-panel flex-shrink-0 w-72 md:w-80 p-6 flex flex-col cursor-pointer hover:scale-[1.02] transition-transform duration-300 border border-orange-400/30">
+              <div class="w-full h-32 bg-gradient-to-br from-orange-500/20 to-orange-600/20 rounded-xl mb-4 flex items-center justify-center">
+                <span class="text-5xl">🥓</span>
+              </div>
+              <span class="font-mono text-xs text-orange-400 mb-1">COMBO 05 // BACON</span>
+              <h3 class="text-xl font-bold text-white mb-2">DOUBLE BACON</h3>
+              <p class="text-white/50 text-xs mb-4 flex-1">Doble carne + doble tocino + cheddar + papás + bebida</p>
+              <div class="flex justify-between items-center">
+                <span class="text-2xl font-bold text-orange-400">$5.000</span>
+                <span class="text-orange-400 text-lg">→</span>
+              </div>
+            </div>
+
+            <!-- Card 6 - SPICY JALAPEÑO -->
+            <div onclick="selectProduct('SPICY JALAPEÑO'); changeStage('CONFIRM')" class="glass-panel flex-shrink-0 w-72 md:w-80 p-6 flex flex-col cursor-pointer hover:scale-[1.02] transition-transform duration-300 border border-green-400/30">
+              <div class="w-full h-32 bg-gradient-to-br from-green-500/20 to-green-600/20 rounded-xl mb-4 flex items-center justify-center">
+                <span class="text-5xl">🌶️</span>
+              </div>
+              <span class="font-mono text-xs text-green-400 mb-1">COMBO 06 // SPICY</span>
+              <h3 class="text-xl font-bold text-white mb-2">SPICY JALAPEÑO</h3>
+              <p class="text-white/50 text-xs mb-4 flex-1">Pollo spicy + jalapeño + queso fundido + papás + bebida</p>
+              <div class="flex justify-between items-center">
+                <span class="text-2xl font-bold text-green-400">$4.200</span>
+                <span class="text-green-400 text-lg">→</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Indicadores de navegación -->
+        <div class="flex gap-2 mt-4">
+          <span class="text-white/40 text-xs font-mono">← Desliza para ver más →</span>
+        </div>
+      </section>
+
+      <!-- STAGE 4: CONFIRMACIÓN DEL PEDIDO (Manifiesto Táctico Reluciente) -->
+      <section id="stage-confirm" class="hidden w-full max-w-4xl px-4 flex flex-col md:flex-row gap-8 items-center justify-center transition-all duration-700">
+        
+        <!-- Botón volver -->
+        <button onclick="changeStage('PRODUCTS')" class="self-start mb-4 flex items-center gap-2 text-white/50 hover:text-white/80 transition-colors">
+          <span>←</span>
+          <span class="font-mono text-xs tracking-wider">ATRÁS</span>
+        </button>
+        
+        <!-- Manifiesto de Suministro (Mensaje Reluciente y Parpadeante) -->
+        <div class="w-full md:w-1/2">
+          <div id="manifest-panel" class="animate-cyber-glow border-2 rounded-[2rem] p-8 md:p-10 flex flex-col">
+            
+            <div class="flex items-center justify-between border-b border-yellow-400/30 pb-4 mb-6">
+              <div>
+                <span class="font-mono text-[10px] text-yellow-400 font-bold block">[ CONTROL DE CARGA ]</span>
+                <h3 id="final-product-title" class="text-2xl md:text-3xl font-black text-white tracking-widest uppercase">
+                  Cargando...
+                </h3>
+              </div>
+              <span class="font-mono text-[10px] text-white/40 border border-white/20 px-3 py-1 rounded">ESTADO: LISTO</span>
+            </div>
+
+            <p class="font-mono text-xs text-yellow-400 font-semibold mb-4 tracking-wider">
+              &gt; DESGLOSE COMPLETO DE COMPONENTES:
+            </p>
+
+            <ul id="manifest-details-list" class="space-y-3 font-mono text-xs text-white/60 leading-relaxed mb-6">
+              <!-- Elementos inyectados dinámicamente -->
+            </ul>
+
+            <div class="border-t border-yellow-400/20 pt-4 flex justify-between items-center text-xs font-mono">
+              <span class="text-white/40">EMBALAJE:</span>
+              <span class="text-yellow-400/70 font-bold">TERMOAISLANTE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opciones de Confirmación de Pedido -->
+        <div class="w-full md:w-1/2 flex flex-col items-center md:items-start pl-0 md:pl-8">
+          <span class="font-mono text-xs text-yellow-400 tracking-[0.35em] font-bold mb-2 uppercase">
+            [ PROTOCOLO DE DESPACHO ]
+          </span>
+          <h2 class="text-3xl md:text-4xl font-black text-white tracking-wider mb-6 uppercase text-center md:text-left">
+            CONFIRMA TU OPERACIÓN
+          </h2>
+          <p class="text-white/60 text-sm mb-8 leading-relaxed text-center md:text-left">
+            Al presionar Confirmar Combo, se inicie el canal de conexión directa encriptada vía WhatsApp para coordinar tus coordenadas geográficas de despacho inmediato.
+          </p>
+
+          <button onclick="confirmOrder()" class="btn-3d-yellow w-full max-w-sm py-5 rounded-full font-black text-slate-950 text-base tracking-[0.25em]">
+            CONFIRMAR COMBO
+          </button>
+
+          <button onclick="changeStage('PRODUCTS')" class="mt-6 text-white/50 hover:text-white font-mono font-bold text-xs tracking-widest transition-colors bg-white/5 hover:bg-white/10 px-6 py-2.5 rounded-full border border-white/10">
+            [ ELEGIR OTRO COMBO ]
+          </button>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="w-full max-w-7xl flex flex-col md:flex-row justify-between items-center py-4 px-6 border-t border-white/10 mt-6 pointer-events-auto">
+      <p class="text-[10px] font-mono text-white/40 tracking-wider mb-2 md:mb-0">
+        ANSIA NOCTURNA © 2026. INTERFAZ OPTIMIZADA DE ENTREGA.
+      </p>
+      <div class="flex space-x-6 text-[10px] font-mono text-white/40">
+        <a href="#" class="hover:text-yellow-400 transition-colors">TÉRMINOS</a>
+        <a href="#" class="hover:text-yellow-400 transition-colors">POLÍTICAS TÁCTICAS</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Sintetizador de audio procedural (Web Audio API) para feedback inmersivo
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playBeep(freq = 650, type = 'sine', duration = 0.1) {
+      initAudio();
+      if (!audioCtx) return;
+      
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      
+      gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playSuccessSound() {
+      playBeep(440, 'triangle', 0.15);
+      setTimeout(() => playBeep(880, 'triangle', 0.35), 120);
+    }
+
+    // Sistema de notificaciones personalizado (Reemplazo de alertas)
+    function showNotification(title, msg) {
+      playBeep(700, 'sine', 0.1);
+      const container = document.getElementById('toast-container');
+      
+      const toast = document.createElement('div');
+      toast.className = 'glass-panel p-4 border border-amber-300/50 shadow-lg text-xs font-mono max-w-sm transition-all duration-300 opacity-0 translate-y-2';
+      toast.innerHTML = `
+        <div class="flex items-center justify-between text-yellow-400 font-bold mb-1">
+          <span>[ ${title} ]</span>
+          <button onclick="this.parentElement.parentElement.remove()" class="text-neutral-500 hover:text-white">&times;</button>
+        </div>
+        <p class="text-neutral-300 leading-relaxed">${msg}</p>
+      `;
+
+      container.appendChild(toast);
+      
+      // Forzar reflujo y animar entrada
+      setTimeout(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      }, 50);
+
+      // Desvanecimiento automático
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => {
+          toast.remove();
+        }, 300);
+      }, 5000);
+    }
+
+    // Modo oscuridad total
+    let ultraDarkActive = false;
+    function toggleUltraDark() {
+      ultraDarkActive = !ultraDarkActive;
+      playBeep(400, 'sawtooth', 0.2);
+      if (ultraDarkActive) {
+        document.body.style.filter = 'brightness(0.35) contrast(1.2)';
+        showNotification('MODO NOCHE', 'Filtro ultra-oscuro habilitado para operaciones sigilosas.');
+      } else {
+        document.body.style.filter = '';
+        showNotification('MODO NORMAL', 'Filtros visuales restaurados a brillo estándar.');
+      }
+    }
+
+    // Detalle de composición de cada producto
+    const productManifests = {
+      "NIGHT PREMIUM": [
+        "🍔 2 x Medallones de Carne Angus (150g c/u)",
+        "🧀 Queso Cheddar Fundido Premium",
+        "🥓 Doble Tocino Ahumado Crujiente",
+        "🧅 Cebolla Caramelizada",
+        "🥫 Salsa Secreta de Ansia Nocturna",
+        "🍟 Papas Rústicas Especiadas",
+        "🥤 Bebida Fría 350ml"
+      ],
+      "CLASSIC NIGHT": [
+        "🍔 1 x Medallón de Carne Angus (150g)",
+        "🧀 Doble Queso Cheddar Derretido",
+        "🥬 Lechuga y Tomate Fresco",
+        "🥒 Pepinillos Agridulces",
+        "🥫 Mayonesa Casera",
+        "🍟 Papas Rústicas Especiadas",
+        "🥤 Bebida Fría 350ml"
+      ],
+      "CRISP CHICKEN": [
+        "🍗 Pechuga Rebozada en Panko",
+        "🧀 Queso Mozzarella Fundente",
+        "🥗 Coleslaw Cremosa",
+        "🍯 Salsa Honey Mustard",
+        "🍟 Papas Rústicas Especiadas",
+        "🥤 Bebida Fría 350ml"
+      ],
+      "VEGGIE DARK": [
+        "🌱 Proteína Vegetal Asada",
+        "🧀 Queso Cheddar Vegano",
+        "🍄 Champiñones al Ajillo",
+        "🥬 Rúcula Silvestre",
+        "🥫 Alioli de Ajo Negro",
+        "🍟 Papas Rústicas Especiadas",
+        "🥤 Bebida Fría 350ml"
+      ],
+      "DOUBLE BACON": [
+        "🍔 Doble Carne + Doble Tocino",
+        "🧀 Queso Cheddar Extrafundido",
+        "🧅 Cebolla Caramelizada Bourbón",
+        "🥓 Extra Tocino Crujiente",
+        "🥫 Salsa Barbacoa Secreta",
+        "🍟 Papas Rústicas Especiadas",
+        "🥤 Bebida Fría 350ml"
+      ],
+      "SPICY JALAPEÑO": [
+        "🍗 Pollo Spicy Premium",
+        "🧀 Queso Fundido con Jalapeño",
+        "🌶️ Jalapeños Frescos",
+        "🌶️ Salsa Picante de la Casa",
+        "🥬 Lechuga Crunch",
+        "🍟 Papas Rústicas Especiadas",
+        "🥤 Bebida Fría 350ml"
+      ]
+    };
+
+    // --- MOTOR DE CONTROL THREE.JS (Hiperrealista & Cinemático) ---
+    let scene, camera, renderer;
+    let mainBurgerGroup;
+    let particles;
+    let neonRing;
+
+    window.onload = function() {
+      initThreeScene();
+      animate();
+    }
+
+    function initThreeScene() {
+      const canvas = document.getElementById('three-canvas');
+      
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x040508, 0.15);
+
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(-2, 0.5, 6); // Posición inicial enfocada
+
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.4;
+
+      // Generar hamburguesa central maestra
+      mainBurgerGroup = createBurgerProcedural();
+      scene.add(mainBurgerGroup);
+      mainBurgerGroup.position.set(2, -0.3, 1.8); // Posicionada al centro derecho en Stage 3
+
+      // Partículas flotantes doradas tipo polvo estelar
+      const pCount = 150;
+      const pGeometry = new THREE.BufferGeometry();
+      const pPositions = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount * 3; i += 3) {
+        pPositions[i] = (Math.random() - 0.5) * 16;
+        pPositions[i + 1] = (Math.random() - 0.5) * 10;
+        pPositions[i + 2] = (Math.random() - 0.5) * 10;
+      }
+      pGeometry.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+      
+      const pMaterial = new THREE.PointsMaterial({
+        color: 0xfbbf24,
+        size: 0.05,
+        transparent: true,
+        opacity: 0.35,
+        blending: THREE.AdditiveBlending
+      });
+      particles = new THREE.Points(pGeometry, pMaterial);
+      scene.add(particles);
+
+      // --- ILUMINACIÓN CINEMÁTICA ---
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+      scene.add(ambientLight);
+
+      const goldenLight = new THREE.DirectionalLight(0xfbbf24, 2.5);
+      goldenLight.position.set(5, 5, 5);
+      scene.add(goldenLight);
+
+      const blueRimLight = new THREE.DirectionalLight(0x3b82f6, 1.8);
+      blueRimLight.position.set(-5, 2, -3);
+      scene.add(blueRimLight);
+
+      const accentPointLight = new THREE.PointLight(0xfef08a, 4, 8);
+      accentPointLight.position.set(0, 3, 2);
+      scene.add(accentPointLight);
+
+      window.addEventListener('resize', onWindowResize);
+      document.addEventListener('mousemove', onMouseMove);
+    }
+
+    function createBurgerProcedural() {
+      const group = new THREE.Group();
+
+      // Materiales físicos realistas
+      const bunMaterial = new THREE.MeshPhysicalMaterial({
+        color: 0xc27c38, // Dorado brillante glaseado
+        roughness: 0.15,
+        metalness: 0.05,
+        clearcoat: 0.7,
+        clearcoatRoughness: 0.1
+      });
+
+      const pattyMaterial = new THREE.MeshStandardMaterial({
+        color: 0x3d1d11, // Carne asada oscura
+        roughness: 0.9,
+        metalness: 0.1
+      });
+
+      const cheeseMaterial = new THREE.MeshPhysicalMaterial({
+        color: 0xf59e0b, // Queso cheddar fundido
+        roughness: 0.25,
+        clearcoat: 0.8
+      });
+
+      const lettuceMaterial = new THREE.MeshStandardMaterial({
+        color: 0x166534, // Lechuga fresca
+        roughness: 0.85
+      });
+
+      const pedestalMaterial = new THREE.MeshStandardMaterial({
+        color: 0x1e293b, // Soporte táctico oscuro
+        roughness: 0.2,
+        metalness: 0.8
+      });
+
+      // 1. Pan Superior
+      const topBunGeom = new THREE.SphereGeometry(0.9, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5);
+      const topBun = new THREE.Mesh(topBunGeom, bunMaterial);
+      topBun.scale.set(1.2, 0.7, 1.2);
+      topBun.position.y = 0.85;
+      group.add(topBun);
+
+      // Sésamo procedural
+      const sesameGeom = new THREE.SphereGeometry(0.018, 8, 8);
+      sesameGeom.scale(1.5, 0.5, 3);
+      const sesameMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.3 });
+      for (let i = 0; i < 45; i++) {
+        const seed = new THREE.Mesh(sesameGeom, sesameMat);
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * (Math.PI * 0.45);
+        const radius = 0.9;
+        
+        seed.position.x = radius * Math.sin(phi) * Math.cos(theta) * 1.15;
+        seed.position.y = (radius * Math.cos(phi) * 0.65) + 0.85;
+        seed.position.z = radius * Math.sin(phi) * Math.sin(theta) * 1.15;
+        
+        seed.rotation.set(Math.random(), Math.random(), Math.random());
+        group.add(seed);
+      }
+
+      // 2. Ingredientes Intermedios (Doble Carne y Queso)
+      const pattyGeom = new THREE.CylinderGeometry(0.95, 0.95, 0.22, 32);
+      
+      const patty1 = new THREE.Mesh(pattyGeom, pattyMaterial);
+      patty1.position.y = 0.15;
+      group.add(patty1);
+
+      const cheeseGeom = new THREE.BoxGeometry(1.25, 0.05, 1.25);
+      const cheese = new THREE.Mesh(cheeseGeom, cheeseMaterial);
+      cheese.position.y = 0.27;
+      cheese.rotation.y = Math.PI / 4;
+      group.add(cheese);
+
+      const patty2 = new THREE.Mesh(pattyGeom, pattyMaterial);
+      patty2.position.y = 0.48;
+      group.add(patty2);
+
+      // Lechuga ondulada
+      const lettuceGeom = new THREE.CylinderGeometry(1.02, 1.05, 0.08, 24);
+      const lettuce = new THREE.Mesh(lettuceGeom, lettuceMaterial);
+      lettuce.position.y = 0.65;
+      group.add(lettuce);
+
+      // 3. Pan Inferior
+      const bottomBunGeom = new THREE.CylinderGeometry(0.9, 0.9, 0.16, 32);
+      const bottomBun = new THREE.Mesh(bottomBunGeom, bunMaterial);
+      bottomBun.scale.set(1.2, 1.0, 1.2);
+      bottomBun.position.y = -0.08;
+      group.add(bottomBun);
+
+      // 4. Pedestal táctico de metal
+      const baseGeom = new THREE.CylinderGeometry(1.3, 1.4, 0.12, 32);
+      const pedestal = new THREE.Mesh(baseGeom, pedestalMaterial);
+      pedestal.position.y = -0.28;
+      group.add(pedestal);
+
+      // Anillo de neón reactivo
+      const ringGeom = new THREE.TorusGeometry(1.38, 0.03, 12, 48);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+      neonRing = new THREE.Mesh(ringGeom, ringMat);
+      neonRing.rotation.x = Math.PI / 2;
+      neonRing.position.y = -0.26;
+      group.add(neonRing);
+
+      return group;
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // Parallax de cursor
+    let mouseX = 0, mouseY = 0;
+    function onMouseMove(event) {
+      mouseX = (event.clientX - window.innerWidth / 2) / 1200;
+      mouseY = (event.clientY - window.innerHeight / 2) / 1200;
+    }
+
+    // Reactividad táctica al pasar el mouse por encima del listado
+    function highlight3D(option) {
+      playBeep(900, 'sine', 0.04);
+      if (!neonRing) return;
+      
+      // Cambio dinámico de neones basado en la opción activa
+      if (option === 1) {
+        neonRing.material.color.setHex(0xfbbf24); // Amarillo
+        mainBurgerGroup.rotation.y += 0.8;
+      } else if (option === 2) {
+        neonRing.material.color.setHex(0x3b82f6); // Azul
+        mainBurgerGroup.rotation.y += 0.8;
+      } else if (option === 3) {
+        neonRing.material.color.setHex(0xef4444); // Rojo
+        mainBurgerGroup.rotation.y += 0.8;
+      } else if (option === 4) {
+        neonRing.material.color.setHex(0xa855f7); // Púrpura
+        mainBurgerGroup.rotation.y += 0.8;
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Rotación constante y sutil de la hamburguesa táctica
+      if (mainBurgerGroup) {
+        mainBurgerGroup.rotation.y += 0.005;
+      }
+
+      // Animación orbital del polvo estelar
+      if (particles) {
+        particles.rotation.y += 0.0003;
+        particles.rotation.x += 0.0001;
+      }
+
+      // Desplazamiento cinemático de la cámara
+      camera.position.x += (mouseX - camera.position.x) * 0.05;
+      camera.position.y += (-mouseY - camera.position.y) * 0.05;
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+    }
+
+    // --- EFECTO DE TEXTO TIPEANDO ROTATIVO (SIN BORRADO) ---
+    const frases = [
+      "cuando da hambre de noche",
+      "el mejor bajón de la zona",
+      "bajo nocturno a la orden",
+      "pide tu bajón ya!",
+      "servicio toda la noche",
+      "comida que resuelve",
+      "tu hambre tiene solución",
+      "noche de delivery",
+      "el mejor combo nocturno",
+      "satisfacción garantizada"
+    ];
+
+    let fraseActual = 0;
+    let charIndex = 0;
+    const typingElement = document.querySelector('.typing-text');
+    const cursorElement = document.querySelector('.typing-cursor');
+
+    function typeWriter() {
+      const frase = frases[fraseActual];
+      
+      // Solo escribe, no borra
+      typingElement.textContent = frase.substring(0, charIndex + 1);
+      charIndex++;
+
+      if (charIndex < frase.length) {
+        setTimeout(typeWriter, 50);
+      } else {
+        // Cuando termina, espera y cambia inmediatamente a la siguiente
+        setTimeout(() => {
+          fraseActual = (fraseActual + 1) % frases.length;
+          charIndex = 0;
+          typeWriter();
+        }, 3000);
+      }
+    }
+
+    // Cursor blink animation
+    setInterval(() => {
+      cursorElement.style.opacity = cursorElement.style.opacity === '0' ? '1' : '0';
+    }, 500);
+
+    // Iniciar cuando cargue la página
+    window.addEventListener('load', typeWriter);
+
+    // --- CREAR ESTRELLAS Y PARTÍCULAS NOCTURNAS ---
+    function createStars() {
+      const container = document.getElementById('star-container');
+      if (!container) return;
+      
+      // Crear estrellas principales (30 estrellas)
+      for (let i = 0; i < 30; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        
+        // Tamaño ultra diminuto (1-3px)
+        const size = Math.random() * 2 + 1;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        
+        // Posición aleatoria
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        
+        // Animación aleatoria
+        star.style.animationDelay = Math.random() * 3 + 's';
+        star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        
+        container.appendChild(star);
+      }
+      
+      // Crear mini destellos (20 destellos)
+      for (let i = 0; i < 20; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle';
+        
+        sparkle.style.left = Math.random() * 100 + '%';
+        sparkle.style.top = Math.random() * 100 + '%';
+        sparkle.style.animationDelay = Math.random() * 2 + 's';
+        sparkle.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+        
+        container.appendChild(sparkle);
+      }
+      
+      // Crear algunas estrellas "caídas" sutiles
+      for (let i = 0; i < 8; i++) {
+        const fallingStar = document.createElement('div');
+        fallingStar.style.cssText = `
+          position: absolute;
+          width: 3px;
+          height: 1px;
+          background: linear-gradient(to right, transparent, white, transparent);
+          border-radius: 50%;
+          left: ${Math.random() * 100}%;
+          top: ${Math.random() * 50}%;
+          animation: float-star ${Math.random() * 4 + 4}s linear infinite;
+          animation-delay: ${Math.random() * 5}s;
+          opacity: 0.7;
+        `;
+        container.appendChild(fallingStar);
+      }
+    }
+
+    // Iniciar estrellas
+    createStars();
+
+    // --- CREAR PARTÍCULAS EN EL FONDO PRINCIPAL (30% opacidad) ---
+    function createBackgroundStars() {
+      const container = document.getElementById('bg-star-container');
+      if (!container) return;
+      
+      // Estrellas de fondo (20 estrellas - 30% opacidad)
+      for (let i = 0; i < 20; i++) {
+        const star = document.createElement('div');
+        star.className = 'bg-star';
+        
+        const size = Math.random() * 2 + 1;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.opacity = '0.3';
+        
+        star.style.animationDelay = Math.random() * 4 + 's';
+        star.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        
+        container.appendChild(star);
+      }
+      
+      // Destellos de fondo (15 destellos - 30% opacidad)
+      for (let i = 0; i < 15; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'bg-sparkle';
+        
+        sparkle.style.left = Math.random() * 100 + '%';
+        sparkle.style.top = Math.random() * 100 + '%';
+        
+        sparkle.style.animationDelay = Math.random() * 3 + 's';
+        sparkle.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        
+        container.appendChild(sparkle);
+      }
+    }
+
+    // Iniciar partículas del fondo
+    createBackgroundStars();
+
+    // --- ENRUTADOR DE ESTADOS DEL SISTEMA ---
+    let selectedProductTitle = "";
+
+    function changeStage(newStage) {
+      playBeep(newStage === "CONFIRM" ? 850 : 600, 'sine', 0.1);
+
+      // Ocultar todas las secciones
+      document.querySelectorAll('main > section').forEach(sec => {
+        sec.classList.add('hidden');
+      });
+
+      // Mostrar etapa indicada
+      const currentSection = document.getElementById(`stage-${newStage.toLowerCase()}`);
+      currentSection.classList.remove('hidden');
+
+      // Animación espacial y cinemática de la cámara
+      if (newStage === "MENU") {
+        moveBurgerAndCamera(2, -0.3, 1.8, -2, 0.5, 6);
+      } 
+      else if (newStage === "LOADING") {
+        moveBurgerAndCamera(0, 5, -10, 0, 1.5, 5.5);
+        startFakeLoader();
+      } 
+      else if (newStage === "PRODUCTS") {
+        moveBurgerAndCamera(2.2, -0.2, 1.8, -1.8, 0.4, 6);
+      } 
+      else if (newStage === "CONFIRM") {
+        // En etapa de confirmación, movemos el modelo de hamburguesa al flanco derecho
+        // y acercamos la cámara para dar espacio al manifiesto parpadeante
+        moveBurgerAndCamera(2.2, -0.1, 2.2, -1.8, 0.3, 5.5);
+      }
+      else if (newStage === "FULLMENU") {
+        // Ocultar modelo 3D cuando estamos en menú completo
+        if (mainBurgerGroup) mainBurgerGroup.visible = false;
+      }
+      else if (newStage === "PRODUCTS" || newStage === "MENU") {
+        // Volver a mostrar modelo 3D
+        if (mainBurgerGroup) mainBurgerGroup.visible = true;
+      }
+    }
+
+    // Función de interpolación cinemática suave (Easing)
+    function moveBurgerAndCamera(bx, by, bz, cx, cy, cz) {
+      let duration = 50;
+      let step = 0;
+
+      const burgerXStart = mainBurgerGroup.position.x;
+      const burgerYStart = mainBurgerGroup.position.y;
+      const burgerZStart = mainBurgerGroup.position.z;
+
+      const camXStart = camera.position.x;
+      const camYStart = camera.position.y;
+      const camZStart = camera.position.z;
+
+      function stepAnimation() {
+        if (step < duration) {
+          step++;
+          const t = step / duration;
+          const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+
+          mainBurgerGroup.position.x = burgerXStart + (bx - burgerXStart) * ease;
+          mainBurgerGroup.position.y = burgerYStart + (by - burgerYStart) * ease;
+          mainBurgerGroup.position.z = burgerZStart + (bz - burgerZStart) * ease;
+
+          camera.position.x = camXStart + (cx - camXStart) * ease;
+          camera.position.y = camYStart + (cy - camYStart) * ease;
+          camera.position.z = camZStart + (cz - camZStart) * ease;
+
+          requestAnimationFrame(stepAnimation);
+        }
+      }
+      stepAnimation();
+    }
+
+    // Loader simulado
+    function startFakeLoader() {
+      const loadBar = document.getElementById('load-bar');
+      const percentageText = document.getElementById('load-percentage');
+      let progress = 0;
+
+      const interval = setInterval(() => {
+        progress += Math.floor(Math.random() * 14) + 6;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(interval);
+          setTimeout(() => {
+            changeStage("PRODUCTS");
+          }, 350);
+        }
+        loadBar.style.width = `${progress}%`;
+        percentageText.textContent = `${progress}%`;
+      }, 100);
+    }
+
+    // --- SELECCIÓN Y CONFIGURACIÓN DEL MANIFIESTO ---
+    function selectProduct(productName) {
+      selectedProductTitle = productName;
+      
+      // Actualizar título de confirmación
+      document.getElementById('final-product-title').textContent = productName;
+
+      // Limpiar lista previa
+      const listContainer = document.getElementById('manifest-details-list');
+      listContainer.innerHTML = '';
+
+      const details = productManifests[productName];
+      if (details) {
+        // Agregar cada ingrediente con animación de caída escalonada
+        details.forEach((item, index) => {
+          const li = document.createElement('li');
+          li.className = 'ingredient-item flex items-center space-x-2 border-b border-white/5 pb-2';
+          li.style.animationDelay = `${index * 0.15}s`; // Delay escalonado
+          li.innerHTML = `
+            <span class="text-yellow-400 font-bold font-mono">0${index + 1}.</span>
+            <span>${item}</span>
+          `;
+          listContainer.appendChild(li);
+        });
+      }
+
+      // Ajustar color temático del manifiesto reluciente según la opción
+      const manifestPanel = document.getElementById('manifest-panel');
+      if (productName === 'NIGHT PREMIUM') {
+        manifestPanel.style.animationName = 'cyber-flash';
+      } else if (productName === 'CLASSIC NIGHT') {
+        manifestPanel.style.borderColor = 'rgba(59, 130, 246, 0.6)';
+      } else if (productName === 'CRISP CHICKEN') {
+        manifestPanel.style.borderColor = 'rgba(239, 68, 68, 0.6)';
+      } else if (productName === 'VEGGIE DARK') {
+        manifestPanel.style.borderColor = 'rgba(168, 85, 247, 0.6)';
+      }
+
+      changeStage("CONFIRM");
+    }
+
+    // Envío del pedido vía WhatsApp - ACTUALIZA ESTE NÚMERO
+    function confirmOrder() {
+      playSuccessSound();
+      
+      const phoneNumber = "56912345678"; // CAMBIA ESTE NÚMERO AL REAL
+      const customMessage = `¡Protocolo de Ansia Nocturna Iniciado! Deseo confirmar mi pedido para recibir el suministro táctico: *[ ${selectedProductTitle} ]*. Favor coordinar coordenadas de despacho.`;
+      
+      const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(customMessage)}`;
+      
+      showNotification('SISTEMA', 'Abriendo canal de despacho directo encriptado...');
+      
+      setTimeout(() => {
+        window.open(whatsappURL, '_blank');
+      }, 800);
+    }
+  </script>
+</body>
+</html>
